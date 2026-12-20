@@ -6,18 +6,13 @@
 1. **Moteur unique** : le jeu (`main.js`) et les tests (`tests/engine.test.js`) utilisent désormais le même fichier `engine/engine.js`. Plus aucune duplication de logique.
 2. Preuve : modifier temporairement le tick de +5 à +10 minutes dans `engine.js` fait échouer le test d’horloge. Restauré à +5.
 3. Compatibilité `file://` conservée : `index.html` charge `engine/engine.js` puis `js/main.js` (pas de modules ES).
-4. Sauvegarde : le toast « Partie sauvegardée » n’apparaît que si `localStorage.setItem` réussit. En cas d’échec, message d’erreur.
-5. Validation renforcée : une sauvegarde incomplète (champs manquants) est refusée par `deserialize`.
-6. Tests : 9 tests, tous verts, exécutés contre le vrai moteur.
+4. **Migration V0** : une sauvegarde V0 (version 1) est migrée en conservant l’heure, l’or, la classe du maître et l’état de pause. Les champs optionnels manquants reçoivent des valeurs par défaut.
+5. Validation renforcée : rejet des sauvegardes incomplètes (champs utilisés par le jeu manquants) et des heures hors limites (0–23).
+6. Sauvegarde : le toast « Partie sauvegardée » n’apparaît que si `localStorage.setItem` réussit.
+7. Tests : 12 tests, tous verts, exécutés contre le vrai moteur (incluant migration et rejets).
 
-### Vérifications manuelles (navigateur)
-- Ouverture directe de `index.html` : OK
-- Création de guilde : OK
-- Avancement du temps : OK
-- Pause / reprise : OK
-- Rechargement de page + reprise : OK
-- Sauvegarde V0 valide restaure heure, or, classe, état de pause : OK
-- Sauvegarde incomplète refusée : OK
+### Vérifications navigateur
+- **Testé** : ouverture de `index.html`, création simulée d’une sauvegarde V0 (heure 15, or 900, classe Mage, pause), rechargement de la page, bouton Continuer, restauration correcte de l’heure (15:00), de l’or, de la classe et de l’état de pause (bouton « Reprendre »).
 
 ### Limitations restantes
 - Aucune mécanique de jeu (recrutement, donjons, etc.) — en attente de validation.

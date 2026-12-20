@@ -51,21 +51,48 @@
     return JSON.stringify(Object.assign({}, state, { version: exports.SAVE_VERSION }));
   };
 
+  // Migrate and validate a V0 / V0.1 save.
+  // Preserves hour, gold, masterClass, paused.
+  // Rejects incomplete saves or out-of-range time.
   exports.deserialize = function deserialize(raw) {
     if (!raw) return null;
     try {
       const data = JSON.parse(raw);
       if (typeof data !== 'object' || data === null) return null;
-      if (data.version !== exports.SAVE_VERSION) {
+
+      // Accept version 1 (V0 / V0.1) and migrate
+      if (data.version !== 1 && data.version !== exports.SAVE_VERSION) {
         return null;
       }
-      // Basic validation — incomplete saves are rejected
-      if (typeof data.day !== 'number' || typeof data.gold !== 'number' ||
-          typeof data.hour !== 'number' || typeof data.minute !== 'number' ||
-          typeof data.paused !== 'boolean' || typeof data.masterClass !== 'string') {
+
+      // Required fields used by the game
+      if (typeof data.day !== 'number' || data.day < 1 ||
+          typeof data.hour !== 'number' || data.hour < 0 || data.hour > 23 ||
+          typeof data.minute !== 'number' || data.minute < 0 || data.minute > 59 ||
+          typeof data.gold !== 'number' ||
+          typeof data.paused !== 'boolean' ||
+          typeof data.masterClass !== 'string' ||
+          !exports.CLASSES.includes(data.masterClass)) {
         return null;
       }
-      return data;
+
+      // Build migrated state (fill defaults for optional fields)
+      const migrated = {
+        version: exports.SAVE_VERSION,
+        guildName: typeof data.guildName === 'string' ? data.guildName : '',
+        masterClass: data.masterClass,
+        day: data.day,
+        hour: data.hour,
+        minute: data.minute,
+        paused: data.paused,
+        gold: data.gold,
+        reputation: typeof data.reputation === 'number' ? data.reputation : 0,
+        guildLevel: typeof data.guildLevel === 'number' ? data.guildLevel : 1,
+        masterRank: typeof data.masterRank === 'string' ? data.masterRank : 'E',
+        created: typeof data.created === 'boolean' ? data.created : true
+      };
+
+      return migrated;
     } catch (e) {
       return null;
     }
@@ -73,7 +100,8 @@
 
   exports.isValidState = function isValidState(state) {
     return state && typeof state.day === 'number' && typeof state.gold === 'number' &&
-           typeof state.hour === 'number' && state.version === exports.SAVE_VERSION;
+           typeof state.hour === 'number' && state.hour >= 0 && state.hour <= 23 &&
+           state.version === exports.SAVE_VERSION;
   };
 
   // Browser global
