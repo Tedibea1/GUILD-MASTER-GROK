@@ -17,3 +17,5 @@ FONCTIONNALITÉS V0.1
 - Auto-save + sauvegarde manuelle
 - Sauvegardes versionnées et validées
 - Jour qui s’actualise en temps réel
+
+<!-- Test d'écriture Grok - à supprimer -->
